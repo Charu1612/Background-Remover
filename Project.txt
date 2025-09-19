@@ -1,0 +1,30 @@
+# Step 1: Install rembg and dependencies
+!pip install -q rembg[cli] onnxruntime pillow
+
+# Step 2: Import libraries
+from rembg import remove
+from PIL import Image
+from io import BytesIO
+import IPython.display as display
+from google.colab import files
+
+# Step 3: Upload an image
+uploaded = files.upload()
+
+# Step 4: Process and remove background
+for filename in uploaded.keys():
+    input_image = Image.open(BytesIO(uploaded[filename])).convert("RGBA")
+
+    # Remove background
+    output_image = remove(input_image)
+
+    # Display result
+    display.display(output_image)
+
+    # Save and prepare for download
+    output_filename = f"no_bg_{filename}"
+    output_image.save(output_filename, format="PNG")
+    print(f"✅ Background removed: {output_filename}")
+
+    # Offer download link
+    files.download(output_filename)
